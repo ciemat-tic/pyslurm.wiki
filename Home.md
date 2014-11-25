@@ -1,10 +1,22 @@
 Welcome to the pyslurm wiki!
 
+these are just some personal notes so I don't forget anything. It is not intended to serve as documentation of any kind 
+
 ### Software stack
 
-Linux: CentOS 7 minimal
-Slurm: 14.10.3
-cython: 0.21.1 http://cython.org/#download
+- Linux: CentOS 7 minimal
+- Slurm: 14.10.3
+- Cython: 0.21.1 http://cython.org/#download
+
+
+#### Configuration
+
+Cython
+```
+yum install -y python-devel
+python setup.py install
+
+
 
 
 
