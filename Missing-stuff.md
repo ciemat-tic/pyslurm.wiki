@@ -50,4 +50,10 @@ Not working
 - 	a = pyslurm.slurm_load_slurmd_status() of slurm_node_xml.py does not seem to be working. Maybe my fault, check it 
 
 
-###
+#### Known problems
+
+python slurm_node_xml.py does not work because of 
+```
+python2.6: error: slurm_pid2jobid: Connection refused
+```
+and this seems to be due to some RPC stuff. Learn what it is and solve it. 
