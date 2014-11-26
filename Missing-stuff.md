@@ -18,3 +18,19 @@ As far as I know, this is not implemented
 	cdef extern void slurm_job_step_stat_response_msg_free (void *)
 	cdef extern int slurm_update_step (step_update_request_msg_t * step_msg)
 ```
+
+
+###Weird stuff
+
+Renaming on pyslurm.pyx . This is done by creating a function with a different name to call slurm.pdx, which contains original C name
+- slurm_job_cpus_allocated_on_node to __cpus_allocated_on_node
+- slurm_job_cpus_allocated_on_node_id to  __cpus_allocated_on_node_id
+- slurm_free_job_info_msg to __free()
+
+
+Not defined constants on slurm.pdx . Added now by me. 
+- enum: SLURM_VERSION_NUMBER
+
+Constants with hard-typed value:
+- enum: SYSTEM_DIMENSIONS = 4
+- enum: HIGHEST_DIMENSIONS = 5
