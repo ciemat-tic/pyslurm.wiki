@@ -48,3 +48,6 @@ Different everything
 
 Not working
 - 	a = pyslurm.slurm_load_slurmd_status() of slurm_node_xml.py does not seem to be working. Maybe my fault, check it 
+
+
+###
