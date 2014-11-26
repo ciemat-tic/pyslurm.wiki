@@ -1,3 +1,6 @@
+These are some personal notes of the ongoing process of me earning some new stuff, so do not take it seriously
+
+
 As far as I know, this is not implemented
 
 (present in slurm.pdx, not in pyslurm.pyx
@@ -34,3 +37,14 @@ Not defined constants on slurm.pdx . Added now by me.
 Constants with hard-typed value:
 - enum: SYSTEM_DIMENSIONS = 4
 - enum: HIGHEST_DIMENSIONS = 5
+
+
+Different value returned
+- cpdef list slurm_load_slurmd_status():   this one returns an integer on slurm.h . Also inside the code it seems to return a dictionary, so I have changed declaration (this is the original one)
+
+Different everything
+- slurm_load_jobs (slurm.h) is apparently implemented as __load . Also, they expect to return two values (tupla or something) but it just returns an error ID (both the original one and the new implementation)
+
+
+Not working
+- 	a = pyslurm.slurm_load_slurmd_status() of slurm_node_xml.py does not seem to be working. Maybe my fault, check it 
