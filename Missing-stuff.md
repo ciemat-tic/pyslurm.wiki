@@ -30,6 +30,10 @@ Renaming on pyslurm.pyx . This is done by creating a function with a different n
 - slurm_job_cpus_allocated_on_node_id to  __cpus_allocated_on_node_id
 - slurm_free_job_info_msg to __free()
 
+Object-oriented stuff
+- JObs, nodes, partitions and probably something else are objects now. 
+- they all have methods with the same name. That explains the __free() renaming, for example.
+- I am not sure it is tested (specially regarding memory leaks) so check it carefully
 
 Not defined constants on slurm.pdx . Added now by me. 
 - enum: SLURM_VERSION_NUMBER
