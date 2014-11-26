@@ -56,8 +56,12 @@ Not working
 
 #### Known problems
 
-python slurm_node_xml.py does not work because of 
+slurm_node_xml.py does not work because of 
 ```
 python2.6: error: slurm_pid2jobid: Connection refused
 ```
 and this seems to be due to some RPC stuff. Learn what it is and solve it. 
+
+
+slurm_xml.py  
+- disabled some step stuff. It is all commented, 
