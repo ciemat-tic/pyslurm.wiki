@@ -1,0 +1,20 @@
+As far as I know, this is not implemented
+
+(present in slurm.pdx, not in pyslurm.pyx
+```
+	#
+	# JobSteps
+	#
+
+	cdef extern int slurm_get_job_steps (time_t, uint32_t, uint32_t, job_step_info_response_msg_t **, uint16_t)
+	cdef extern void slurm_free_job_step_info_response_msg (job_step_info_response_msg_t *)
+	cdef extern slurm_step_layout_t *slurm_job_step_layout_get (uint32_t, uint32_t)
+	cdef extern void slurm_job_step_layout_free (slurm_step_layout *)
+	cdef extern int slurm_job_step_stat (uint32_t, uint32_t, char *, job_step_stat_response_msg_t **)
+	cdef extern int slurm_job_step_get_pids (uint32_t, uint32_t, char *, job_step_pids_response_msg_t **)
+	cdef extern void slurm_job_step_pids_free (job_step_pids_t *)
+	cdef extern void slurm_job_step_pids_response_msg_free (void *)
+	cdef extern void slurm_job_step_stat_free (job_step_stat_t *)
+	cdef extern void slurm_job_step_stat_response_msg_free (void *)
+	cdef extern int slurm_update_step (step_update_request_msg_t * step_msg)
+```
