@@ -50,13 +50,10 @@ Different everything
 - slurm_load_jobs (slurm.h) is apparently implemented as __load . Also, they expect to return two values (tupla or something) but it just returns an error ID (both the original one and the new implementation)
 
 
-Not working
-- 	a = pyslurm.slurm_load_slurmd_status() of slurm_node_xml.py does not seem to be working. Maybe my fault, check it 
-
 - class NODE seems to crash. Proff if on slurm_xml.py  
 
 Trigger clear: 
-- This is a wrapper over slurm_clear_trigger. For some reason it does not work like strigger function. It is oversimplified. I think it should be after 
+- This is a wrapper over slurm_clear_trigger. For some reason it does not work like *strigger* function. It is oversimplified. I think it should be after 
 ```
 		if ID:
 			trigger_clear.res_type = TRIGGER_RES_TYPE_JOB  #1
