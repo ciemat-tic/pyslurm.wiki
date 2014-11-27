@@ -55,6 +55,13 @@ Not working
 
 - class NODE seems to crash. Proff if on slurm_xml.py  
 
+Trigger clear: 
+- This is a wrapper over slurm_clear_trigger. For some reason it does not work like strigger function. It is oversimplified. I think it should be after 
+```
+		if ID:
+			trigger_clear.res_type = TRIGGER_RES_TYPE_JOB  #1
+```
+
 #### Known problems
 
 slurm_node_xml.py does not work because of 
