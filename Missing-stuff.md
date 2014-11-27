@@ -66,3 +66,7 @@ and this seems to be due to some RPC stuff. Learn what it is and solve it.
 
 slurm_xml.py  
 - disabled some step stuff. It is all commented, 
+- Crashes!
+
+
+Test topology
