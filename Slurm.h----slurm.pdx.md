@@ -473,8 +473,164 @@ typedef struct {
 } slurm_trigger_callbacks_t;
 
 
+----
 
 
+/* Current partition state information and used to set partition options
+ * using slurm_update_partition(). */
+#define PART_FLAG_DEFAULT	0x0001	/* Set if default partition */
+#define PART_FLAG_HIDDEN	0x0002	/* Set if partition is hidden */
+#define PART_FLAG_NO_ROOT	0x0004	/* Set if user root jobs disabled */
+#define PART_FLAG_ROOT_ONLY	0x0008	/* Set if only root can submit jobs */
+#define PART_FLAG_REQ_RESV	0x0010	/* Set if reservation is required */
+#define PART_FLAG_LLN		0x0020	/* Set if least loaded node selection
+					 * is desired */
+/* Used with slurm_update_partition() to clear flags associated with existing
+ * partitions. For example, if a partition is currently hidden and you want
+ * to make it visible then set flags to PART_FLAG_HIDDEN_CLR and call
+ * slurm_update_partition(). */
+#define PART_FLAG_DEFAULT_CLR	0x0100	/* Clear DEFAULT partition flag */
+#define PART_FLAG_HIDDEN_CLR	0x0200	/* Clear HIDDEN partition flag */
+#define PART_FLAG_NO_ROOT_CLR	0x0400	/* Clear NO_ROOT partition flag */
+#define PART_FLAG_ROOT_ONLY_CLR	0x0800	/* Clear ROOT_ONLY partition flag */
+#define PART_FLAG_REQ_RESV_CLR	0x1000	/* Clear RES_REQ partition flag */
+#define PART_FLAG_LLN_CLR	0x2000	/* Clear LLN partition flag */
+----
+
+
+/*********************************/
+
+/*
+ * Resource reservation data structures.
+ * Create, show, modify and delete functions are required
+ */
+#define RESERVE_FLAG_MAINT		0x00000001	/* Set MAINT flag */
+#define RESERVE_FLAG_NO_MAINT		0x00000002	/* Clear MAINT flag */
+#define RESERVE_FLAG_DAILY		0x00000004	/* Set DAILY flag */
+#define RESERVE_FLAG_NO_DAILY		0x00000008	/* Clear DAILY flag */
+#define RESERVE_FLAG_WEEKLY		0x00000010	/* Set WEEKLY flag */
+#define RESERVE_FLAG_NO_WEEKLY		0x00000020	/* Clear WEEKLY flag */
+#define RESERVE_FLAG_IGN_JOBS		0x00000040	/* Ignore running jobs */
+#define RESERVE_FLAG_NO_IGN_JOB		0x00000080	/* Clear ignore running
+							 * jobs flag */
+#define RESERVE_FLAG_LIC_ONLY		0x00000100	/* Reserve licenses
+							 * only */
+#define RESERVE_FLAG_NO_LIC_ONLY	0x00000200	/* Clear reserve
+							 * licenses only flag */
+#define RESERVE_FLAG_STATIC     	0x00000400	/* Static node allocation */
+#define RESERVE_FLAG_NO_STATIC  	0x00000800	/* Clear static node
+							 * allocation */
+#define RESERVE_FLAG_PART_NODES		0x00001000	/* Use partition nodes
+							 * only */
+#define RESERVE_FLAG_NO_PART_NODES	0x00002000	/* Clear partition
+							 * nodes only flag */
+#define RESERVE_FLAG_OVERLAP		0x00004000	/* Permit to overlap
+							 * others */
+#define RESERVE_FLAG_SPEC_NODES		0x00008000	/* Contains specific
+							 * nodes */
+#define RESERVE_FLAG_FIRST_CORES	0x00010000	/* Use only first cores
+							 * on each node */
+
+----
+
+
+#define DEBUG_FLAG_SELECT_TYPE	0x00000001	/* SelectType plugin */
+#define DEBUG_FLAG_STEPS	0x00000002	/* slurmctld steps */
+#define DEBUG_FLAG_TRIGGERS	0x00000004	/* slurmctld triggers */
+#define DEBUG_FLAG_CPU_BIND	0x00000008	/* CPU binding */
+#define DEBUG_FLAG_WIKI		0x00000010	/* wiki communications */
+#define DEBUG_FLAG_NO_CONF_HASH	0x00000020	/* no warning about slurm.conf
+						 * files checksum mismatch */
+#define DEBUG_FLAG_GRES		0x00000040	/* Generic Resource info */
+#define DEBUG_FLAG_BG_PICK      0x00000080	/* debug for bluegene
+						 * picking blocks */
+#define DEBUG_FLAG_BG_WIRES	0x00000100	/* debug for bluegene wires */
+#define DEBUG_FLAG_BG_ALGO	0x00000200	/* debug for bluegene algo */
+#define DEBUG_FLAG_BG_ALGO_DEEP	0x00000400	/* debug for bluegene
+						 * algo deep */
+#define DEBUG_FLAG_PRIO 	0x00000800	/* debug for priority plugin */
+#define DEBUG_FLAG_BACKFILL	0x00001000	/* debug for sched/backfill */
+#define DEBUG_FLAG_GANG		0x00002000	/* debug gang scheduler */
+#define DEBUG_FLAG_RESERVATION	0x00004000	/* advanced reservations */
+#define DEBUG_FLAG_FRONT_END	0x00008000	/* front-end nodes */
+#define DEBUG_FLAG_NO_REALTIME	0x00010000	/* get debug when the
+						 * realtime server
+						 * dies on a bluegene system */
+#define DEBUG_FLAG_SWITCH	0x00020000	/* SwitchType plugin */
+#define DEBUG_FLAG_ENERGY	0x00040000	/* AcctGatherEnergy plugin */
+#define DEBUG_FLAG_EXT_SENSORS	0x00080000	/* ExtSensorsType plugin */
+#define DEBUG_FLAG_LICENSE	0x00100000	/* AcctGatherProfile plugin */
+#define DEBUG_FLAG_PROFILE	0x00200000	/* AcctGatherProfile plugin */
+#define DEBUG_FLAG_INFINIBAND	0x00400000	/* AcctGatherInfiniband plugin */
+#define DEBUG_FLAG_FILESYSTEM 	0x00800000      /* AcctGatherFilesystem plugin */
+#define DEBUG_FLAG_JOB_CONT 	0x01000000      /* JobContainer plugin */
+#define DEBUG_FLAG_TASK 	0x02000000      /* TaskType plugin */
+#define DEBUG_FLAG_PROTOCOL	0x04000000	/* Communication protocol */
+#define DEBUG_FLAG_BACKFILL_MAP	0x08000000	/* Backfill scheduler node map */
+
+#define GROUP_FORCE		0x8000	/* if set, update group membership
+					 * info even if no updates to
+					 * /etc/group file */
+#define GROUP_CACHE		0x4000	/* if set, cache /etc/groups to avoid
+					 * initgroups(2) */
+#define GROUP_TIME_MASK		0x0fff	/* group membership update interval
+					 * in seconds */
+
+#define PREEMPT_MODE_OFF	0x0000	/* disable job preemption */
+#define PREEMPT_MODE_SUSPEND	0x0001	/* suspend jobs to preempt */
+#define PREEMPT_MODE_REQUEUE	0x0002	/* requeue or kill jobs to preempt */
+#define PREEMPT_MODE_CHECKPOINT	0x0004	/* checkpoint job to preempt,
+					 * no automatic restart */
+#define PREEMPT_MODE_CANCEL	0x0008	/* always cancel the job */
+#define PREEMPT_MODE_GANG	0x8000	/* enable gang scheduling */
+
+#define RECONFIG_KEEP_PART_INFO 0x0001 /* keep dynamic partition info on scontrol reconfig */
+#define RECONFIG_KEEP_PART_STAT 0x0002 /* keep dynamic partition state on scontrol reconfig */
+
+#define HEALTH_CHECK_NODE_IDLE	0x0001	/* execute on idle nodes */
+#define HEALTH_CHECK_NODE_ALLOC	0x0002	/* execute on fully allocated nodes */
+#define HEALTH_CHECK_NODE_MIXED	0x0004	/* execute on partially allocated nodes */
+#define HEALTH_CHECK_NODE_ANY	0xffff	/* execute on all node states */
+
+#define PROLOG_FLAG_ALLOC  0x0001 /* execute prolog upon allocation */
+#define PROLOG_FLAG_NOHOLD 0x0002 /* don't block salloc/srun until
+				   * slurmctld knows the prolog has
+				   * run on each node in the allocation */
+
+#define LOG_FMT_ISO8601_MS      0
+#define LOG_FMT_ISO8601         1
+#define LOG_FMT_RFC5424_MS      2
+#define LOG_FMT_RFC5424         3
+#define LOG_FMT_CLOCK           4
+#define LOG_FMT_SHORT           5
+#define LOG_FMT_THREAD_ID       6
+
+----
+
+typedef struct submit_response_msg {
+	uint32_t job_id;	/* job ID */
+	uint32_t step_id;	/* step ID */
+	uint32_t error_code;	/* error code for warning message */
+} submit_response_msg_t;
+
+---
+
+typedef struct job_sbcast_cred_msg {
+	uint32_t      job_id;		/* assigned job id */
+	slurm_addr_t  *node_addr;	/* network addresses */
+	uint32_t      node_cnt;		/* count of nodes */
+	char         *node_list;	/* assigned list of nodes */
+	sbcast_cred_t *sbcast_cred;	/* opaque data structure */
+} job_sbcast_cred_msg_t;
+
+
+---
+
+typedef struct slurm_step_ctx_struct slurm_step_ctx_t;
+
+#define STAT_COMMAND_RESET	0x0000
+#define STAT_COMMAND_GET	0x0001
+----
 
 
 ```
@@ -528,8 +684,58 @@ ctypedef struct acct_gather_energy: added
 		uint32_t array_task_id
 		uint32_t profile
 		uint16_t state
+
+
 	ctypedef struct node_info: added
 		char *version
+
+
+	ctypedef struct front_end_info: added
+		char *allow_groups
+		char *allow_users
+		char *deny_groups
+		char *deny_users
+		char *version	
+
+	ctypedef struct partition_info: added
+
+		char *allow_accounts
+		char *allow_qos
+		uint16_t cr_type
+		char *deny_accounts
+		char *deny_qos
+		uint32_t max_cpus_per_node
+
+	ctypedef struct resource_allocation_response_msg: added
+		char *alias_list
+		dynamic_plugin_data_t *select_jobinfo
+
+
+slurm_ctl_conf  : added
+
+	char *acct_gather_filesystem_type
+	char *acct_gather_infiniband_type
+	char *acct_gather_profile_type
+	char *authinfo
+	char *core_spec_plugin
+	char *ext_sensors_type
+	char *job_acct_gather_freq
+	char *job_acct_gather_params
+	char *job_container_plugin
+	char *resv_epilog
+	char *resv_prolog
+	char *slurmctld_plugstack
+	char *slurmd_plugstack
+	uint16_t dynalloc_port
+	uint16_t ext_sensors_freq
+	uint16_t fs_dampening_factor
+	uint16_t health_check_node_state
+	uint16_t keep_alive_time
+	uint16_t log_fmt
+	uint16_t prolog_flags
+	uint32_t max_array_sz
+	void *acct_gather_conf
+	void *ext_sensors_conf
 ```
 
 ####DEFINED WITH A DIFFERENT NAME
