@@ -1,3 +1,19 @@
+this is a tmp file. it has beenm partially processed.
+
+Everything in "UPDATE" has been incorporated to splurm.pdx
+
+Enums in "NOT DEFINED" have been changed to pdx format and pasted in here https://github.com/ciemat-tic/pyslurm/wiki/NEW-ENUMS
+
+
+Same with functions. Pasted in https://github.com/ciemat-tic/pyslurm/wiki/NEW-FUNCTIONS-TO-SLURM.PDX
+
+Now, some stuff:
+
+- what happens with constants?
+
+- why some types are not defined?
+
+
 ###NOT DEFINED
 ```c
 typedef struct slurm_job_credential slurm_cred_t;
