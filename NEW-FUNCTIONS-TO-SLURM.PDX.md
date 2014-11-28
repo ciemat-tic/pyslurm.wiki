@@ -1,3 +1,4 @@
+```
 /*****************************************************************************\
 *  RESOURCE ALLOCATION FUNCTIONS
 \*****************************************************************************/
@@ -81,3 +82,5 @@ cdef  extern int slurm_checkpoint_requeue  (  uint32_t uint16_t char*)
 ---
 
 cdef extern void slurm_init_trigger_msg  (  trigger_info_t*)
+
+```
