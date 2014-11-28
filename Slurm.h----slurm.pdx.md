@@ -607,6 +607,8 @@ typedef struct {
 
 ----
 
+
+
 typedef struct submit_response_msg {
 	uint32_t job_id;	/* job ID */
 	uint32_t step_id;	/* step ID */
@@ -631,6 +633,64 @@ typedef struct slurm_step_ctx_struct slurm_step_ctx_t;
 #define STAT_COMMAND_RESET	0x0000
 #define STAT_COMMAND_GET	0x0001
 ----
+
+
+#define TRIGGER_FLAG_PERM		0x0001
+
+#define TRIGGER_RES_TYPE_JOB            0x0001
+#define TRIGGER_RES_TYPE_NODE           0x0002
+#define TRIGGER_RES_TYPE_SLURMCTLD      0x0003
+#define TRIGGER_RES_TYPE_SLURMDBD       0x0004
+#define TRIGGER_RES_TYPE_DATABASE       0x0005
+#define TRIGGER_RES_TYPE_FRONT_END      0x0006
+
+#define TRIGGER_TYPE_UP                 0x00000001
+#define TRIGGER_TYPE_DOWN               0x00000002
+#define TRIGGER_TYPE_FAIL               0x00000004
+#define TRIGGER_TYPE_TIME               0x00000008
+#define TRIGGER_TYPE_FINI               0x00000010
+#define TRIGGER_TYPE_RECONFIG           0x00000020
+#define TRIGGER_TYPE_BLOCK_ERR          0x00000040
+#define TRIGGER_TYPE_IDLE               0x00000080
+#define TRIGGER_TYPE_DRAINED            0x00000100
+#define TRIGGER_TYPE_PRI_CTLD_FAIL      0x00000200
+#define TRIGGER_TYPE_PRI_CTLD_RES_OP    0x00000400
+#define TRIGGER_TYPE_PRI_CTLD_RES_CTRL  0x00000800
+#define TRIGGER_TYPE_PRI_CTLD_ACCT_FULL 0x00001000
+#define TRIGGER_TYPE_BU_CTLD_FAIL       0x00002000
+#define TRIGGER_TYPE_BU_CTLD_RES_OP     0x00004000
+#define TRIGGER_TYPE_BU_CTLD_AS_CTRL    0x00008000
+#define TRIGGER_TYPE_PRI_DBD_FAIL       0x00010000
+#define TRIGGER_TYPE_PRI_DBD_RES_OP     0x00020000
+#define TRIGGER_TYPE_PRI_DB_FAIL        0x00040000
+#define TRIGGER_TYPE_PRI_DB_RES_OP      0x00080000
+
+
+---
+
+/* Individual license information
+ */
+typedef struct slurm_license_info {
+	char *name;          /* license name */
+	uint32_t total;      /* total number of available licenses */
+	uint32_t in_use;     /* number of license in use */
+	uint32_t available;  /* number of available license */
+	uint8_t remote;      /* non-zero if remote license (not
+			      * defined in slurm.conf) */
+} slurm_license_info_t;
+
+
+----
+
+/* License information array as returned by the controller.
+ */
+typedef struct license_info_msg {
+	time_t last_update;
+	uint32_t num_lic;
+	slurm_license_info_t *lic_array;
+} license_info_msg_t;
+
+
 
 
 ```
