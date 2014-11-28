@@ -250,49 +250,7 @@ enum ctx_keys {
 
 ---
 
-```
-
-#### UPDATE (API CHANGES OR WHATEVER)
-```
-	cdef enum job_states:added 
-JOB_BOOT_FAIL
-
-	cdef enum job_state_reason: added
-		WAIT_BLOCK_MAX_ERR
-		WAIT_BLOCK_D_ACTION
-		WAIT_CLEANING
-		WAIT_PROLOG
-		WAIT_QOS
-		WAIT_ACCOUNT
-
-
-
-	cdef enum select_jobdata_type: added
-		SELECT_JOBDATA_CLEANING
-		SELECT_JOBDATA_NETWORK
-
-
-	cdef enum select_nodedata_type: added
-		SELECT_NODEDATA_MEM_ALLOC
-
-	ctypedef enum acct_energy_type: added
-		ENERGY_DATA_PROFILE
-		ENERGY_DATA_LAST_POLL
-
-	ctypedef enum task_dist_states: added
-		SLURM_DIST_CYCLIC_CFULL
-		SLURM_DIST_BLOCK_CFULL
-
-ctypedef struct acct_gather_energy: added
-		time_t poll_time		#When information was last retrieved
-
-
-```
-
-####DEFINED WITH A DIFFERENT NAME
-
-These ones are not defined,  but there is something similar in 	ctypedef struct job_descriptor:
-
+(los pongo aqui pero iban antes)
 
 #define MEM_PER_CPU  0x80000000
 #define SHARED_FORCE 0x8000
@@ -331,3 +289,251 @@ These ones are not defined,  but there is something similar in 	ctypedef struct 
 						 * formula for computing
 						 * hierarchical fairshare */
 
+
+----
+
+ypedef struct slurm_step_io_fds {
+	struct {
+		int fd;
+		uint32_t taskid;
+		uint32_t nodeid;
+	} in, out, err;
+} slurm_step_io_fds_t;
+
+-----
+
+typedef struct launch_tasks_response_msg {
+	uint32_t return_code;
+	char    *node_name;
+	uint32_t srun_node_id;
+	uint32_t count_of_pids;
+	uint32_t *local_pids;
+	uint32_t *task_ids; /* array of length count_of_pids */
+} launch_tasks_response_msg_t;
+
+typedef struct task_ext_msg {
+	uint32_t num_tasks;
+	uint32_t *task_id_list;
+	uint32_t return_code;
+	uint32_t job_id;
+	uint32_t step_id;
+} task_exit_msg_t;
+
+typedef struct srun_ping_msg {
+	uint32_t job_id;	/* slurm job_id */
+	uint32_t step_id;	/* step_id or NO_VAL */
+} srun_ping_msg_t;
+
+
+typedef struct srun_job_complete_msg {
+	uint32_t job_id;        /* slurm job_id */
+	uint32_t step_id;       /* step_id or NO_VAL */
+} srun_job_complete_msg_t;
+
+typedef struct srun_timeout_msg {
+	uint32_t job_id;	/* slurm job_id */
+	uint32_t step_id;	/* step_id or NO_VAL */
+	time_t   timeout;	/* when job scheduled to be killed */
+} srun_timeout_msg_t;
+
+typedef struct srun_user_msg {
+	uint32_t job_id;	/* slurm job_id */
+	char *msg;		/* message to user's srun */
+} srun_user_msg_t;
+
+typedef struct srun_node_fail_msg {
+	uint32_t job_id;	/* slurm job_id */
+	char *nodelist;		/* name of failed node(s) */
+	uint32_t step_id;	/* step_id or NO_VAL */
+} srun_node_fail_msg_t;
+
+typedef struct srun_step_missing_msg {
+	uint32_t job_id;	/* slurm job_id */
+	char *nodelist;		/* name of node(s) lacking this step */
+	uint32_t step_id;	/* step_id or NO_VAL */
+} srun_step_missing_msg_t;
+
+----
+
+typedef struct {
+	uint16_t ckpt_interval;	/* checkpoint interval in minutes */
+	uint32_t cpu_count;	/* number of required processors */
+	uint32_t cpu_freq;	/* requested cpu frequency */
+	uint16_t exclusive;	/* 1 if CPUs not shared with other steps */
+	char *features;		/* required node features, default NONE */
+	uint16_t immediate;	/* 1 if allocate to run or fail immediately,
+				 * 0 if to be queued awaiting resources */
+	uint32_t job_id;	/* job ID */
+	uint32_t pn_min_memory; /* minimum real memory per node OR
+				 * real memory per CPU | MEM_PER_CPU,
+				 * default=0 (use job limit) */
+	char *ckpt_dir;		/* directory to store checkpoint image files */
+	char *gres;		/* generic resources needed */
+	char *name;		/* name of the job step */
+	char *network;		/* network use spec */
+	uint32_t profile;	/* Level of acct_gather_profile {all | none} */
+	uint8_t no_kill;	/* 1 if no kill on node failure */
+	uint32_t min_nodes;	/* minimum number of nodes required by job,
+				 * default=0 */
+	uint32_t max_nodes;	/* maximum number of nodes usable by job,
+				 * default=0 */
+	char *node_list;	/* list of required nodes */
+	bool overcommit;	/* "true" to allow the allocation of more tasks
+				 * to a node than available processors,
+				 * "false" to accept at most one task per
+				 * processor. "false" by default. */
+	uint16_t plane_size;	/* plane size when task_dist =
+				 * SLURM_DIST_PLANE */
+	uint16_t relative;	/* first node to use of job's allocation */
+	uint16_t resv_port_cnt;	/* reserve ports if set */
+	uint32_t task_count;	/* number of tasks required */
+	uint16_t task_dist;	/* see enum task_dist_state, default
+				 * is SLURM_DIST_CYCLIC */
+	uint32_t time_limit;	/* step time limit */
+	uid_t uid;		/* user ID */
+	uint16_t verbose_level; /* for extra logging decisions in step
+				 * launch api */
+} slurm_step_ctx_params_t;
+
+
+typedef struct {
+	char *alias_list;	/* node name/address/hostnamne aliases */
+	uint32_t argc;
+	char **argv;
+	uint32_t envc;
+	char **env;
+	char *cwd;
+	bool user_managed_io;
+	uint32_t msg_timeout; /* timeout set for sending message */
+
+	/* START - only used if user_managed_io is false */
+	bool buffered_stdio;
+	bool labelio;
+	char *remote_output_filename;
+	char *remote_error_filename;
+	char *remote_input_filename;
+	slurm_step_io_fds_t local_fds;
+	/*  END  - only used if user_managed_io is false */
+
+	uint32_t gid;
+	bool multi_prog;
+	uint32_t slurmd_debug;  /* remote slurmd debug level */
+	bool parallel_debug;
+	uint32_t profile;	/* Level of acct_gather_profile {all | none} */
+	char *task_prolog;
+	char *task_epilog;
+	uint16_t cpu_bind_type;	/* use cpu_bind_type_t */
+	char *cpu_bind;
+	uint32_t cpu_freq;      /* requested cpu frequency */
+	uint16_t mem_bind_type;	/* use mem_bind_type_t */
+	char *mem_bind;
+
+	uint16_t max_sockets;
+	uint16_t max_cores;
+	uint16_t max_threads;
+	uint16_t cpus_per_task;
+	uint16_t task_dist;
+	char *partition;
+	bool preserve_env;
+
+	char *mpi_plugin_name;
+	uint8_t open_mode;
+	char *acctg_freq;
+	bool pty;
+	char *ckpt_dir;
+	char *restart_dir;
+	char **spank_job_env;	/* environment variables for job prolog/epilog
+				 * scripts as set by SPANK plugins */
+	uint32_t spank_job_env_size;	/* element count in spank_env */
+} slurm_step_launch_params_t;
+
+typedef struct {
+	void (*step_complete)(srun_job_complete_msg_t *);
+	void (*step_signal)(int);
+	void (*step_timeout)(srun_timeout_msg_t *);
+	void (*task_start)(launch_tasks_response_msg_t *);
+	void (*task_finish)(task_exit_msg_t *);
+} slurm_step_launch_callbacks_t;
+
+typedef struct {
+	void (*ping)(srun_ping_msg_t *);
+	void (*job_complete)(srun_job_complete_msg_t *);
+	void (*timeout)(srun_timeout_msg_t *);
+	void (*user_msg)(srun_user_msg_t *);
+	void (*node_fail)(srun_node_fail_msg_t *);
+	void (*job_suspend)(suspend_msg_t *);
+} slurm_allocation_callbacks_t;
+
+typedef struct {
+	void (*acct_full)();
+	void (*dbd_fail)();
+	void (*dbd_resumed)();
+	void (*db_fail)();
+	void (*db_resumed)();
+} slurm_trigger_callbacks_t;
+
+
+
+
+
+
+```
+
+#### UPDATE (API CHANGES OR WHATEVER)
+```
+	cdef enum job_states:added 
+JOB_BOOT_FAIL
+
+	cdef enum job_state_reason: added
+		WAIT_BLOCK_MAX_ERR
+		WAIT_BLOCK_D_ACTION
+		WAIT_CLEANING
+		WAIT_PROLOG
+		WAIT_QOS
+		WAIT_ACCOUNT
+
+
+
+	cdef enum select_jobdata_type: added
+		SELECT_JOBDATA_CLEANING
+		SELECT_JOBDATA_NETWORK
+
+
+	cdef enum select_nodedata_type: added
+		SELECT_NODEDATA_MEM_ALLOC
+
+	ctypedef enum acct_energy_type: added
+		ENERGY_DATA_PROFILE
+		ENERGY_DATA_LAST_POLL
+
+	ctypedef enum task_dist_states: added
+		SLURM_DIST_CYCLIC_CFULL
+		SLURM_DIST_BLOCK_CFULL
+
+ctypedef struct acct_gather_energy: added
+		time_t poll_time		#When information was last retrieved
+
+
+	ctypedef struct step_update_request_msg: added
+		time_t end_time
+		uint32_t exit_code
+		jobacctinfo_t *jobacct
+		char *name
+		time_t start_time
+
+
+
+	ctypedef struct job_step_info_t: added
+		uint32_t array_job_id
+		uint32_t array_task_id
+		uint32_t profile
+		uint16_t state
+	ctypedef struct node_info: added
+		char *version
+```
+
+####DEFINED WITH A DIFFERENT NAME
+
+```
+
+```
