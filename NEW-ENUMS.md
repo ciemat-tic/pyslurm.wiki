@@ -153,8 +153,102 @@ ctypedef  license_info_msg:
 ctypedef license_info_msg  license_info_msg_t
 
 
+ctypedef  slurm_step_ctx_params_t:
+    uint16_t ckpt_interval
+    uint32_t cpu_count
+    uint32_t cpu_freq
+    uint16_t exclusive
+    char *features
+    uint16_t immediate
+    uint32_t job_id
+    uint32_t pn_min_memory
+    char *ckpt_dir
+    char *gres
+    char *name
+    char *network
+    uint32_t profile
+    uint8_t no_kill
+    uint32_t min_nodes
+    uint32_t max_nodes
+    char *node_list
+    bool overcommit
+    uint16_t plane_size
+    uint16_t relative
+    uint16_t resv_port_cnt
+    uint32_t task_count
+    uint16_t task_dist
+    uint32_t time_limit
+    uid_t uid
+    uint16_t verbose_level
 
 
+ctypedef  slurm_step_launch_params_t:
+    char *alias_list
+    uint32_t argc
+    char **argv
+    uint32_t envc
+    char **env
+    char *cwd
+    bool user_managed_io
+    uint32_t msg_timeout
+    bool buffered_stdio
+    bool labelio
+    char *remote_output_filename
+    char *remote_error_filename
+    char *remote_input_filename
+    slurm_step_io_fds_t local_fds
+    uint32_t gid
+    bool multi_prog
+    uint32_t slurmd_debug
+    bool parallel_debug
+    uint32_t profile
+    char *task_prolog
+    char *task_epilog
+    uint16_t cpu_bind_type
+    char *cpu_bind
+    uint32_t cpu_freq
+    uint16_t mem_bind_type
+    char *mem_bind
+    uint16_t max_sockets
+    uint16_t max_cores
+    uint16_t max_threads
+    uint16_t cpus_per_task
+    uint16_t task_dist
+    char *partition
+    bool preserve_env
+    char *mpi_plugin_name
+    uint8_t open_mode
+    char *acctg_freq
+    bool pty
+    char *ckpt_dir
+    char *restart_dir
+    char **spank_job_env
+    uint32_t spank_job_env_size
+
+
+ctypedef  slurm_step_launch_callbacks_t:
+    void (*step_complete)(srun_job_complete_msg_t *)
+    void (*step_signal)(int)
+    void (*step_timeout)(srun_timeout_msg_t *)
+    void (*task_start)(launch_tasks_response_msg_t *)
+    void (*task_finish)(task_exit_msg_t *)
+
+ctypedef  slurm_allocation_callbacks_t:
+    void (*ping)(srun_ping_msg_t *)
+    void (*job_complete)(srun_job_complete_msg_t *)
+    void (*timeout)(srun_timeout_msg_t *)
+    void (*user_msg)(srun_user_msg_t *)
+    void (*node_fail)(srun_node_fail_msg_t *)
+    void (*job_suspend)(suspend_msg_t *)
+
+
+
+ctypedef  slurm_trigger_callbacks_t:
+    void (*acct_full)()
+    void (*dbd_fail)()
+    void (*dbd_resumed)()
+    void (*db_fail)()
+    void (*db_resumed)()
 
 
 ```
