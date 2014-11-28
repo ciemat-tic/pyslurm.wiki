@@ -691,6 +691,508 @@ typedef struct license_info_msg {
 } license_info_msg_t;
 
 
+-----
+-----
+
+
+/*****************************************************************************\
+ *	RESOURCE ALLOCATION FUNCTIONS
+\*****************************************************************************/
+
+/*
+ * slurm_init_job_desc_msg - initialize job descriptor with
+ *	default values
+ * OUT job_desc_msg - user defined job descriptor
+ */
+extern void slurm_init_job_desc_msg PARAMS((job_desc_msg_t * job_desc_msg));
+
+/*
+ * slurm_allocate_resources - allocate resources for a job request
+ *   If the requested resources are not immediately available, the slurmctld
+ *   will send the job_alloc_resp_msg to the sepecified node and port.
+ * IN job_desc_msg - description of resource allocation request
+ * OUT job_alloc_resp_msg - response to request.  This only represents
+ *   a job allocation if resources are immediately.  Otherwise it just contains
+ *   the job id of the enqueued job request.
+ * RET 0 on success, otherwise return -1 and set errno to indicate the error
+ * NOTE: free the response using slurm_free_resource_allocation_response_msg()
+ */
+extern int slurm_allocate_resources PARAMS(
+	(job_desc_msg_t * job_desc_msg ,
+	 resource_allocation_response_msg_t ** job_alloc_resp_msg));
+
+/*
+ * slurm_allocate_resources_blocking
+ *	allocate resources for a job request.  This call will block until
+ *	the allocation is granted, or the specified timeout limit is reached.
+ * IN req - description of resource allocation request
+ * IN timeout - amount of time, in seconds, to wait for a response before
+ * 	giving up.
+ *	A timeout of zero will wait indefinitely.
+ * IN pending_callback - If the allocation cannot be granted immediately,
+ *      the controller will put the job in the PENDING state.  If
+ *      pending callback is not NULL, it will be called with the job_id
+ *      of the pending job as the sole parameter.
+ *
+ * RET allocation structure on success, NULL on error set errno to
+ *	indicate the error (errno will be ETIMEDOUT if the timeout is reached
+ *      with no allocation granted)
+ * NOTE: free the response using slurm_free_resource_allocation_response_msg()
+ */
+extern resource_allocation_response_msg_t *
+slurm_allocate_resources_blocking PARAMS(
+	(const job_desc_msg_t *user_req, time_t timeout,
+	 void (*pending_callback)(uint32_t job_id)));
+
+/*
+ * slurm_free_resource_allocation_response_msg - free slurm resource
+ *	allocation response message
+ * IN msg - pointer to allocation response message
+ * NOTE: buffer is loaded by slurm_allocate_resources
+ */
+extern void slurm_free_resource_allocation_response_msg PARAMS(
+	(resource_allocation_response_msg_t * msg));
+
+/*
+ * slurm_free_job_alloc_info_response_msg - free slurm resource
+ *	allocation lookup message
+ * IN msg - pointer to job allocation info response message
+ * NOTE: buffer is loaded by slurm_allocation_lookup
+ */
+extern void slurm_free_job_alloc_info_response_msg PARAMS(
+	(job_alloc_info_response_msg_t * msg));
+
+/*
+ * slurm_allocation_lookup - retrieve info for an existing resource allocation
+ * IN job_id - job allocation identifier
+ * OUT resp - job allocation information
+ * RET 0 on success, otherwise return -1 and set errno to indicate the error
+ * NOTE: free "info" using slurm_free_job_alloc_info_response_msg
+ */
+extern int slurm_allocation_lookup PARAMS(
+	(uint32_t job_id, job_alloc_info_response_msg_t **info));
+
+/*
+ * slurm_allocation_lookup_lite - retrieve minor info for an existing
+ *				  resource allocation
+ * IN job_id - job allocation identifier
+ * OUT resp - job allocation information
+ * RET 0 on success, otherwise return -1 and set errno to indicate the error
+ * NOTE: free the response using slurm_free_resource_allocation_response_msg()
+ */
+extern int slurm_allocation_lookup_lite PARAMS(
+	(uint32_t job_id, resource_allocation_response_msg_t **info));
+
+/*
+ * slurm_read_hostfile - Read a SLURM hostfile specified by "filename".
+ *	"filename" must contain a list of SLURM NodeNames, one per line.
+ *	Reads up to "n" number of hostnames from the file. Returns a
+ *	string representing a hostlist ranged string of the contents of
+ *	the file.  This is a helper function, it does not contact any
+ *	SLURM daemons.
+ *
+ * IN filename - name of SLURM Hostlist file to be read.
+ * IN n - number of NodeNames required
+ * RET - a string representing the hostlist.  Returns NULL if there are
+ *	fewer than "n" hostnames in the file, or if an error occurs.
+ *
+ * NOTE: Returned string must be freed with free().
+ */
+extern char *slurm_read_hostfile PARAMS((char *filename, int n));
+
+/*
+ * slurm_allocation_msg_thr_create - startup a message handler talking
+ * with the controller dealing with messages from the controller during an
+ * allocation.
+ * IN port - port we are listening for messages on from the controller
+ * IN callbacks - callbacks for different types of messages
+ * RET allocation_msg_thread_t * or NULL on failure
+ */
+extern allocation_msg_thread_t *slurm_allocation_msg_thr_create PARAMS(
+	(uint16_t *port, const slurm_allocation_callbacks_t *callbacks));
+
+/*
+ * slurm_allocation_msg_thr_destroy - shutdown the message handler talking
+ * with the controller dealing with messages from the controller during an
+ * allocation.
+ * IN msg_thr - allocation_msg_thread_t pointer allocated with
+ *              slurm_allocation_msg_thr_create
+ */
+extern void slurm_allocation_msg_thr_destroy PARAMS(
+	(allocation_msg_thread_t * msg_thr));
+/*
+ * slurm_submit_batch_job - issue RPC to submit a job for later execution
+ * NOTE: free the response using slurm_free_submit_response_response_msg
+ * IN job_desc_msg - description of batch job request
+ * OUT slurm_alloc_msg - response to request
+ * RET 0 on success, otherwise return -1 and set errno to indicate the error
+ */
+extern int slurm_submit_batch_job PARAMS(
+	(job_desc_msg_t * job_desc_msg,
+	 submit_response_msg_t ** slurm_alloc_msg));
+
+/*
+ * slurm_free_submit_response_response_msg - free slurm
+ *	job submit response message
+ * IN msg - pointer to job submit response message
+ * NOTE: buffer is loaded by slurm_submit_batch_job
+ */
+extern void slurm_free_submit_response_response_msg PARAMS(
+	(submit_response_msg_t *msg));
+
+/*
+ * slurm_job_will_run - determine if a job would execute immediately if
+ *	submitted now
+ * IN job_desc_msg - description of resource allocation request
+ * RET 0 on success, otherwise return -1 and set errno to indicate the error
+ */
+extern int slurm_job_will_run PARAMS((job_desc_msg_t * job_desc_msg));
+
+/*
+ * slurm_sbcast_lookup - retrieve info for an existing resource allocation
+ *	including a credential needed for sbcast
+ * IN jobid - job allocation identifier
+ * OUT info - job allocation information including a credential for sbcast
+ * RET 0 on success, otherwise return -1 and set errno to indicate the error
+ * NOTE: free the "resp" using slurm_free_sbcast_cred_msg
+ */
+extern int slurm_sbcast_lookup PARAMS((uint32_t jobid,
+				       job_sbcast_cred_msg_t **info));
+
+extern void slurm_free_sbcast_cred_msg PARAMS((job_sbcast_cred_msg_t * msg));
+
+/* slurm_load_licenses()
+ *
+ * Retrieve license information from the controller.
+ * IN feature - feature name or NULL
+ * OUT
+ *
+ */
+extern int slurm_load_licenses PARAMS((time_t, license_info_msg_t **, uint16_t));
+extern void slurm_free_license_info_msg PARAMS((license_info_msg_t *));
+
+
+---
+----
+
+/*****************************************************************************\
+ *	SLURM TASK SPAWNING FUNCTIONS
+\*****************************************************************************/
+
+/*
+ * slurm_step_ctx_params_t_init - This initializes parameters
+ *	in the structure that you will pass to slurm_step_ctx_create().
+ *	This function will NOT allocate any new memory.
+ * IN ptr - pointer to a structure allocated by the user.  The structure will
+ *      be initialized.
+ */
+extern void slurm_step_ctx_params_t_init PARAMS((slurm_step_ctx_params_t *ptr));
+
+/*
+ * slurm_step_ctx_create - Create a job step and its context.
+ * IN step_params - job step parameters
+ * RET the step context or NULL on failure with slurm errno set
+ * NOTE: Free allocated memory using slurm_step_ctx_destroy.
+ */
+extern slurm_step_ctx_t *slurm_step_ctx_create PARAMS(
+	(const slurm_step_ctx_params_t *step_params));
+
+/*
+ * slurm_step_ctx_create_timeout - Create a job step and its context.
+ * IN step_params - job step parameters
+ * IN timeout - in milliseconds
+ * RET the step context or NULL on failure with slurm errno set
+ * NOTE: Free allocated memory using slurm_step_ctx_destroy.
+ */
+extern slurm_step_ctx_t *
+slurm_step_ctx_create_timeout PARAMS(
+	(const slurm_step_ctx_params_t *step_params, int timeout));
+
+/*
+ * slurm_step_ctx_create_no_alloc - Create a job step and its context without
+ *                                  getting an allocation.
+ * IN step_params - job step parameters
+ * IN step_id     - since we are faking it give me the id to use
+ * RET the step context or NULL on failure with slurm errno set
+ * NOTE: Free allocated memory using slurm_step_ctx_destroy.
+ */
+extern slurm_step_ctx_t *
+slurm_step_ctx_create_no_alloc PARAMS(
+	(const slurm_step_ctx_params_t *step_params, uint32_t step_id));
+
+/*
+ * slurm_step_ctx_get - get parameters from a job step context.
+ * IN ctx - job step context generated by slurm_step_ctx_create
+ * RET SLURM_SUCCESS or SLURM_ERROR (with slurm_errno set)
+ */
+extern int slurm_step_ctx_get PARAMS((slurm_step_ctx_t *ctx,
+				      int ctx_key, ...));
+
+/*
+ * slurm_jobinfo_ctx_get - get parameters from jobinfo context.
+ * IN jobinfo - job information from context, returned by slurm_step_ctx_get()
+ * IN data_type - type of data required, specific to the switch type
+ * OUT data - the requested data type
+ * RET SLURM_SUCCESS or SLURM_ERROR (with slurm_errno set)
+ */
+extern int slurm_jobinfo_ctx_get PARAMS((switch_jobinfo_t *jobinfo,
+					 int data_type, void *data));
+
+/*
+ * slurm_step_ctx_daemon_per_node_hack - Hack the step context
+ *	to run a single process per node, regardless of the settings
+ *	selected at slurm_step_ctx_create time.
+ *
+ *	This is primarily used when launching 1 task per node as done
+ * 	with IBM's PE where we want to launch a single pmd daemon
+ *	on each node regardless of the number of tasks running on each
+ *	node.
+ * IN ctx - job step context generated by slurm_step_ctx_create
+ * IN node_list - node list of nodes to run on
+ * IN node_cnt - number of nodes to run on
+ * IN/OUT curr_task_num - task_id of newest task, initialze to zero
+ * RET SLURM_SUCCESS or SLURM_ERROR (with slurm_errno set)
+ */
+extern int slurm_step_ctx_daemon_per_node_hack PARAMS(
+	(slurm_step_ctx_t *ctx, char *node_list, uint32_t node_cnt,
+	 uint32_t *curr_task_num));
+
+/*
+ * slurm_step_ctx_destroy - free allocated memory for a job step context.
+ * IN ctx - job step context generated by slurm_step_ctx_create
+ * RET SLURM_SUCCESS or SLURM_ERROR (with slurm_errno set)
+ */
+extern int slurm_step_ctx_destroy PARAMS((slurm_step_ctx_t *ctx));
+
+/*
+ * slurm_step_launch_params_t_init - initialize a user-allocated
+ *      slurm_step_launch_params_t structure with default values.
+ *	default values.  This function will NOT allocate any new memory.
+ * IN ptr - pointer to a structure allocated by the use.  The structure will
+ *      be initialized.
+ */
+extern void slurm_step_launch_params_t_init
+PARAMS((slurm_step_launch_params_t *ptr));
+
+/*
+ * slurm_step_launch - launch a parallel job step
+ * IN ctx - job step context generated by slurm_step_ctx_create
+ * IN params - job step parameters
+ * IN callbacks - Identify functions to be called when various events occur
+ * RET SLURM_SUCCESS or SLURM_ERROR (with errno set)
+ */
+extern int slurm_step_launch PARAMS(
+	(slurm_step_ctx_t *ctx,
+	 const slurm_step_launch_params_t *params,
+	 const slurm_step_launch_callbacks_t *callbacks));
+
+/*
+ * slurm_step_launch_add - Add tasks to a step that was already started
+ * IN ctx - job step context generated by slurm_step_ctx_create
+ * IN params - job step parameters
+ * IN node_list - list of extra nodes to add
+ * IN start_nodeid - in the global scheme which node id is the first
+ *                   node in node_list.
+ * RET SLURM_SUCCESS or SLURM_ERROR (with errno set)
+ */
+extern int slurm_step_launch_add PARAMS(
+	(slurm_step_ctx_t *ctx,
+	 const slurm_step_launch_params_t *params,
+	 char *node_list, int start_nodeid));
+
+/*
+ * Block until all tasks have started.
+ */
+extern int slurm_step_launch_wait_start PARAMS((slurm_step_ctx_t *ctx));
+
+/*
+ * Block until all tasks have finished (or failed to start altogether).
+ */
+extern void slurm_step_launch_wait_finish PARAMS((slurm_step_ctx_t *ctx));
+
+/*
+ * Abort an in-progress launch, or terminate the fully launched job step.
+ *
+ * Can be called from a signal handler.
+ */
+extern void slurm_step_launch_abort PARAMS((slurm_step_ctx_t *ctx));
+
+/*
+ * Forward a signal to all those nodes with running tasks
+ */
+extern void slurm_step_launch_fwd_signal PARAMS((slurm_step_ctx_t *ctx,
+						 int signo));
+
+/*
+ * Wake tasks stopped for debugging on nodes with running tasks
+ */
+extern void slurm_step_launch_fwd_wake PARAMS((slurm_step_ctx_t *ctx));
+
+/*
+ * Specify the plugin name to be used. This may be needed to specify the
+ * non-default MPI plugin when using SLURM API to launch tasks.
+ * IN plugin name - "none", "pmi2", etc.
+ * RET SLURM_SUCCESS or SLURM_ERROR (with errno set)
+ */
+extern int slurm_mpi_plugin_init PARAMS((char *plugin_name));
+
+
+---
+---
+
+/*****************************************************************************\
+ *	SLURM CONTROL CONFIGURATION READ/PRINT/UPDATE FUNCTIONS
+\*****************************************************************************/
+
+
+/*
+ * slurm_init_update_step_msg - initialize step update message with default
+ *	values before calling slurm_update_step()
+ * OUT step_msg - step update messasge descriptor
+ */
+extern void slurm_init_update_step_msg PARAMS(
+	(step_update_request_msg_t * step_msg));
+
+
+
+/*****************************************************************************\
+ *	SLURM JOB CONTROL CONFIGURATION READ/PRINT/UPDATE FUNCTIONS
+\*****************************************************************************/
+
+
+
+/* Given a job record pointer, return its stderr path */
+extern void slurm_get_job_stderr(char *buf, int buf_size, job_info_t * job_ptr);
+
+/* Given a job record pointer, return its stdin path */
+extern void slurm_get_job_stdin(char *buf, int buf_size, job_info_t * job_ptr);
+
+/* Given a job record pointer, return its stdout path */
+extern void slurm_get_job_stdout(char *buf, int buf_size, job_info_t * job_ptr);
+
+
+
+/*
+ * slurm_load_job_user - issue RPC to get slurm information about all jobs
+ *	to be run as the specified user
+ * IN/OUT job_info_msg_pptr - place to store a job configuration pointer
+ * IN user_id - ID of user we want information for
+ * IN show_flags - job filtering options
+ * RET 0 or -1 on error
+ * NOTE: free the response using slurm_free_job_info_msg
+ */
+extern int slurm_load_job_user PARAMS((job_info_msg_t **job_info_msg_pptr,
+				       uint32_t user_id,
+				       uint16_t show_flags));
+
+
+/*
+ * slurm_xlate_job_id - Translate a Slurm job ID string into a slurm job ID
+ *	number. If this job ID contains an array index, map this to the
+ *	equivalent Slurm job ID number (e.g. "123_2" to 124)
+ *
+ * IN job_id_str - String containing a single job ID number
+ * RET - equivalent job ID number or 0 on error
+ */
+extern uint32_t slurm_xlate_job_id PARAMS((char *job_id_str));
+
+
+/*****************************************************************************\
+ *	SLURM JOB STEP CONFIGURATION READ/PRINT/UPDATE FUNCTIONS
+\*****************************************************************************/
+/*
+ * slurm_print_job_step_info_msg - output information about all Slurm
+ *	job steps based upon message as loaded using slurm_get_job_steps
+ * IN out - file to write to
+ * IN job_step_info_msg_ptr - job step information message pointer
+ * IN one_liner - print as a single line if true
+ */
+extern void slurm_print_job_step_info_msg PARAMS(
+	(FILE * out, job_step_info_response_msg_t * job_step_info_msg_ptr,
+	 int one_liner));
+
+/*
+ * slurm_print_job_step_info - output information about a specific Slurm
+ *	job step based upon message as loaded using slurm_get_job_steps
+ * IN out - file to write to
+ * IN job_ptr - an individual job step information record pointer
+ * IN one_liner - print as a single line if true
+ */
+extern void slurm_print_job_step_info PARAMS(
+	(FILE * out, job_step_info_t * step_ptr, int one_liner));
+
+
+/*
+ * slurm_sprint_job_step_info - output information about a specific Slurm
+ *	job step based upon message as loaded using slurm_get_job_steps
+ * IN job_ptr - an individual job step information record pointer
+ * IN one_liner - print as a single line if true
+ * RET out - char * containing formatted output (must be freed after call)
+ *           NULL is returned on failure.
+ */
+extern char *slurm_sprint_job_step_info PARAMS((job_step_info_t * step_ptr,
+						int one_liner));
+
+
+
+
+
+/*****************************************************************************\
+ *	SLURM NODE CONFIGURATION READ/PRINT/UPDATE FUNCTIONS
+\*****************************************************************************/
+
+/*
+ * slurm_load_node_single - issue RPC to get slurm configuration information
+ *	for a specific node
+ * OUT resp - place to store a node configuration pointer
+ * IN node_name - name of the node for which information is requested
+ * IN show_flags - node filtering options
+ * RET 0 or a slurm error code
+ * NOTE: free the response using slurm_free_node_info_msg
+ */
+extern int slurm_load_node_single PARAMS((node_info_msg_t **resp,
+					 char *node_name, uint16_t show_flags));
+
+/*
+ * slurm_node_energy - issue RPC to get the energy data on this machine
+ * IN  host  - name of node to query, NULL if localhost
+ * IN  delta - Use cache if data is newer than this in seconds
+ * OUT acct_gather_energy_t structure on success or NULL other wise
+ * RET 0 or a slurm error code
+ * NOTE: free the response using slurm_acct_gather_energy_destroy
+ */
+extern int slurm_get_node_energy PARAMS(
+	(char *host, uint16_t delta,
+	 acct_gather_energy_t **acct_gather_energy));
+
+
+----
+----
+
+/*
+ * slurm_checkpoint_requeue - initiate a checkpoint requests for some job.
+ *	the job will be requeued after the checkpoint operation completes
+ * IN job_id  - job on which to perform operation
+ * IN max_wait - maximum wait for operation to complete, in seconds
+ * IN image_dir - directory used to get/put checkpoint images
+ * RET 0 or a slurm error code
+ */
+extern int slurm_checkpoint_requeue PARAMS((uint32_t job_id, uint16_t max_wait,
+					    char *image_dir));
+
+
+---
+---
+
+/*
+ * slurm_init_trigger_msg - initialize trigger clear/update message
+ * OUT trigger_info_msg - user defined trigger descriptor
+ */
+void slurm_init_trigger_msg PARAMS((trigger_info_t *trigger_info_msg));
+
+
+
+
 
 
 ```
@@ -798,8 +1300,15 @@ slurm_ctl_conf  : added
 	void *ext_sensors_conf
 ```
 
-####DEFINED WITH A DIFFERENT NAME
+####NEW
 
 ```
+	# cdef extern int slurm_terminate_job (uint32_t, uint32_t)
 
+cdef extern void slurm_print_ctl_2_key_pairs (slurm_ctl_conf_t *)
+
+Commented, why?
+
+	#cdef extern void slurm_print_node_table (FILE *, node_info_t *, int)
+	#cdef extern char *slurm_sprint_node_table (node_info_t *, int)
 ```
