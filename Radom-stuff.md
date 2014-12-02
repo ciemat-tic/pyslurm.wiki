@@ -7,3 +7,5 @@ The same with this
 - ctypedef sbcast_cred sbcast_cred_t
 - the CRED is defined as an abstract type (¿?)
 
+Bool was crashing, so I have replaced them with uint32_t . We'll see
+
